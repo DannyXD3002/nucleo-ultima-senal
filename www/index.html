@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080d1b"><title>Núcleo: Última Señal</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080d1b;color:#eaf5ff;font-family:system-ui;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}#hud{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-weight:700;text-shadow:0 2px 8px #000}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#080d1bcc;text-align:center;padding:24px}#panel{max-width:360px}h1{color:#6df7ff;font-size:2rem}button{border:0;border-radius:14px;padding:14px 28px;background:#64e9ee;color:#06101d;font-weight:800;font-size:1rem}
+</style></head><body><canvas id="game"></canvas><div id="hud"><span>ENERGÍA <b id="score">0</b></span><span>RÉCORD <b id="best">0</b></span></div><div id="overlay"><div id="panel"><h1>NÚCLEO</h1><p>Última Señal</p><p>Recoge partículas de energía y esquiva los drones. Arrastra el dedo para moverte.</p><button id="start">INICIAR</button></div></div><script>
+const c=document.querySelector('#game'),ctx=c.getContext('2d'),scoreEl=document.querySelector('#score'),bestEl=document.querySelector('#best'),overlay=document.querySelector('#overlay'),btn=document.querySelector('#start');let w,h,p,items=[],drones=[],score=0,best=+(localStorage.bestNucleo||0),running=false,last=0,spawn=0;
+bestEl.textContent=best;
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight;p??={x:w/2,y:h*.78};}addEventListener('resize',resize);resize();
+function reset(){score=0;items=[];drones=[];p={x:w/2,y:h*.78};scoreEl.textContent=0;spawn=0;running=true;overlay.style.display='none';last=performance.now();requestAnimationFrame(loop)}
+function move(e){const r=c.getBoundingClientRect();p.x=Math.max(18,Math.min(w-18,e.clientX-r.left));p.y=Math.max(50,Math.min(h-20,e.clientY-r.top))}c.addEventListener('pointermove',e=>{if(running)move(e)});c.addEventListener('pointerdown',e=>{if(running)move(e)});
+function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;spawn+=dt;if(spawn>Math.max(15,42-score*.15)){spawn=0;(Math.random()<.65?items:drones).push({x:20+Math.random()*(w-40),y:-20,r:Math.random()*5+7,v:2+Math.random()*2+score*.012})}
+ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1830';for(let i=0;i<45;i++){let x=(i*97)%w,y=(i*173+t*.015)%h;ctx.fillRect(x,y,2,2)}
+ctx.shadowBlur=20;ctx.shadowColor='#5ff';ctx.fillStyle='#6df7ff';ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+for(const a of items){a.y+=a.v*dt;ctx.fillStyle='#ffdb70';ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fill();if(Math.hypot(a.x-p.x,a.y-p.y)<a.r+13){a.dead=true;score+=10;scoreEl.textContent=score}}
+for(const a of drones){a.y+=a.v*dt;ctx.fillStyle='#ff557c';ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fill();if(Math.hypot(a.x-p.x,a.y-p.y)<a.r+11){end();return}}
+items=items.filter(a=>!a.dead&&a.y<h+20);drones=drones.filter(a=>a.y<h+20);requestAnimationFrame(loop)}
+function end(){running=false;best=Math.max(best,score);localStorage.bestNucleo=best;bestEl.textContent=best;overlay.style.display='grid';document.querySelector('#panel').innerHTML='<h1>SEÑAL PERDIDA</h1><p>Puntuación: '+score+'</p><p>Récord: '+best+'</p><button id="again">REINTENTAR</button>';document.querySelector('#again').onclick=reset}
+btn.onclick=reset;
+</script></body></html>
