@@ -44,12 +44,13 @@ jobs:
       - name: Publish APK as GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: "Núcleo: Última Señal - Build #${{ github.run_number }}"
+          tag_name: after-dark-build-${{ github.run_number }}
+          name: "Femboy After Dark - Build #${{ github.run_number }}"
           body: |
-            Compilación automática de Núcleo: Última Señal.
+            Compilación automática de Femboy After Dark.
 
-            Descarga el archivo APK adjunto e instálalo en tu dispositivo Android.
+            Novela visual romántica con personajes adultos y contenido sugerente no gráfico.
+            Descarga el APK adjunto e instálalo en tu dispositivo Android.
           files: android/app/build/outputs/apk/debug/app-debug.apk
           prerelease: true
           generate_release_notes: true
